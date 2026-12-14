@@ -8,10 +8,10 @@ import { apply, getProject } from './entities'
 
 // Operazioni su scene e gruppi condivise da toolbar, menu contestuale e schede.
 
-/** Nuova scena con l'angolo in alto a sinistra in `position`; diventa la selezione. */
-export function createScene(position: { x: number; y: number }, groupId: string | null = null): string {
-  const scene = makeScene(position, { groupId })
-  apply('Nuova scena', (d) => void d.scenes.push(scene))
+/** Nuova scena con l'angolo in alto a sinistra in `position`; diventa la selezione. `textOnly`: "Nuovo testo", con immagine e tag nascosti sul nodo. */
+export function createScene(position: { x: number; y: number }, groupId: string | null = null, textOnly = false): string {
+  const scene = makeScene(position, { groupId, textOnly, title: textOnly ? 'Nuovo testo' : undefined })
+  apply(textOnly ? 'Nuovo testo' : 'Nuova scena', (d) => void d.scenes.push(scene))
   useUiStore.getState().setSelection([scene.id])
   return scene.id
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react'
+import { Check, Eye, EyeOff, ImageIcon, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { imageUrl } from '@shared/ipc'
 import { newId, type Scene, type SceneLabel } from '@shared/model'
 import { apply, useProject } from '../../lib/entities'
@@ -22,6 +22,22 @@ export function LabelChip({ label, className }: { label: Pick<SceneLabel, 'name'
     >
       <span className="truncate">{label.name}</span>
     </span>
+  )
+}
+
+/** Occhio per mostrare o nascondere un elemento sul nodo del grafo: aperto = visibile, barrato = nascosto. */
+export function EyeToggle({ hidden, what, onToggle, className }: { hidden: boolean; what: string; onToggle(): void; className?: string }) {
+  const Icon = hidden ? EyeOff : Eye
+  return (
+    <button
+      type="button"
+      aria-pressed={hidden}
+      title={hidden ? `${what}: nascosto nel grafo, clic per mostrarlo` : `${what}: visibile nel grafo, clic per nasconderlo`}
+      onClick={(e) => (e.preventDefault(), e.stopPropagation(), onToggle())}
+      className={cn('grid size-6 flex-none place-items-center rounded-md border border-line2 bg-panel hover:bg-hover', hidden ? 'text-tx3' : 'text-ac', className)}
+    >
+      <Icon size={13} />
+    </button>
   )
 }
 

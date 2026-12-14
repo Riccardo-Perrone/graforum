@@ -5,12 +5,15 @@ import { ENDING_COLORS, Encounter, Ending, Group, Link, Scene } from './graph'
 // Entità nuove con i valori predefiniti dello schema: un solo posto dove si decide com'è fatta un'entità vuota.
 // Restituiscono oggetti già validi; chi li usa li aggiunge al progetto dentro `apply(...)`.
 
-/** Scena vuota nella posizione indicata (arrotondata ai pixel interi). */
-export function makeScene(position: { x: number; y: number }, init: { title?: string; groupId?: string | null } = {}): Scene {
+/** Scena vuota nella posizione indicata (arrotondata ai pixel interi). `textOnly` ("Nuovo testo"): sul nodo resta solo il titolo (immagine e tag nascosti) e la validazione è saltata. */
+export function makeScene(position: { x: number; y: number }, init: { title?: string; groupId?: string | null; textOnly?: boolean } = {}): Scene {
   return Scene.parse({
     id: newId('scene'),
     title: init.title ?? 'Nuova scena',
     groupId: init.groupId ?? null,
+    imageHidden: !!init.textOnly,
+    tagHidden: !!init.textOnly,
+    skipValidation: !!init.textOnly,
     position: { x: Math.round(position.x), y: Math.round(position.y) }
   })
 }

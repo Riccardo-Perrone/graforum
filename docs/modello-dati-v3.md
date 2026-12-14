@@ -107,6 +107,8 @@ Durante il playtest (e per l'export) alcune cose diventano fatti senza bisogno d
 | soundIds | rif. suoni | Musica o ambiente della scena, da ascoltare dal player |
 | tag | neutral / safe / warning | |
 | tagHidden | sì/no | Nasconde il chip del tag sul nodo del grafo |
+| imageHidden | sì/no | Nasconde immagine e copertina sul nodo del grafo (restano nella scheda). "Nuovo testo" crea scene con immagine e tag nascosti |
+| skipValidation | sì/no | Validazione saltata per la scena: `validate` scarta i problemi che le appartengono (anche collegamenti in uscita e finali). Le scene "Nuovo testo" nascono con `true` |
 | labelIds | rif. etichette | Etichette personalizzate di scena, definite nelle impostazioni (§7) |
 | cover | oggetto, opzionale | Copertina stile Trello: immagine e/o colore, `strip` (fascia) o `full` (intera) |
 | groupId | rif. gruppo | Opzionale |

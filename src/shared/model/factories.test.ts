@@ -11,6 +11,14 @@ describe('fabbriche delle entità', () => {
     expect(s.id).toMatch(/^scn_/)
     expect(s).toMatchObject({ title: 'Nuova scena', groupId: 'grp_a', position: { x: 11, y: -3 }, tag: 'neutral', access: { condition: null, whenUnmet: 'hidden' } })
     expect(makeScene({ x: 0, y: 0 }).groupId).toBeNull()
+    expect(s).toMatchObject({ imageHidden: false, tagHidden: false })
+  })
+
+  it('scena "solo testo": immagine e tag nascosti sul nodo', () => {
+    const s = makeScene({ x: 0, y: 0 }, { textOnly: true })
+    expect(Scene.parse(s)).toEqual(s)
+    expect(s).toMatchObject({ imageHidden: true, tagHidden: true, skipValidation: true })
+    expect(makeScene({ x: 0, y: 0 }).skipValidation).toBe(false)
   })
 
   it('collegamento senza condizioni né prove', () => {

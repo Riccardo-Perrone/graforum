@@ -33,7 +33,9 @@ export function ExportSheet() {
   const [done, setDone] = useState<string | null>(null)
 
   const scope: ExportScope = scopeKind === 'group' && groupId ? { kind: 'group', groupId } : scopeKind === 'catalogs' ? { kind: 'catalogs' } : { kind: 'all' }
-  const blocking = useMemo(() => blockingIssues(p, scope), [p, scope.kind, groupId])
+  // Con la validazione spenta l'esportazione non è bloccata da nessun errore.
+  const validationOn = useUiStore((s) => s.validation)
+  const blocking = useMemo(() => (validationOn ? blockingIssues(p, scope) : []), [p, scope.kind, groupId, validationOn])
   const scoped = useMemo(() => scopeProject(p, scope, opts), [p, scope.kind, groupId, opts])
   const preview = useMemo(() => {
     if (format === 'json') return exportJson(p, scope, opts).split('\n').slice(0, 160).join('\n')

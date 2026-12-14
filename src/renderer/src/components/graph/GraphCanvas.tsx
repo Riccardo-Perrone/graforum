@@ -16,8 +16,9 @@ import {
 } from '@xyflow/react'
 import { Magnet, Minus, Plus, Scan, Search, X } from 'lucide-react'
 import { makeEncounter, makeLink, newId } from '@shared/model'
-import { canLink, decisivePath, groupDescendants, planMoveInto, selectedGroups, validateCached } from '@shared/engine'
+import { canLink, decisivePath, groupDescendants, planMoveInto, selectedGroups } from '@shared/engine'
 import { useKbd } from '../../lib/commands'
+import { useIssues } from '../../lib/validation'
 import { usePanCursor } from '../../lib/cursors'
 import { useCommand } from '../../lib/shortcuts'
 import { emptyGate } from '../../lib/entities'
@@ -58,7 +59,7 @@ export function GraphCanvas() {
   const [selEdges, setSelEdges] = useState<string[]>([])
 
   const graph = useMemo(() => buildGraph(project), [project])
-  const issues = validateCached(project)
+  const issues = useIssues(project)
   const path = useMemo(() => (pathEndingId ? decisivePath(project, pathEndingId) : null), [project, pathEndingId])
   const pathColor = project.endings.find((e) => e.id === pathEndingId)?.color ?? null
 

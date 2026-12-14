@@ -150,8 +150,10 @@ export function validate(p: Project): Issue[] {
   }
   for (const i of p.items) if (!i.imageId) add('itemWithoutImage', 'note', 'Oggetto senza immagine', `«${i.name}» non ha un’immagine.`, 'item', i.id)
 
+  // Scene con la validazione saltata: i loro problemi (anche dei collegamenti in uscita e dei finali) non si riportano.
+  const skipped = new Set(p.scenes.filter((s) => s.skipValidation).map((s) => s.id))
   const order: Record<Severity, number> = { error: 0, warning: 1, note: 2 }
-  return issues.sort((a, b) => order[a.severity] - order[b.severity])
+  return issues.filter((i) => !i.sceneId || !skipped.has(i.sceneId)).sort((a, b) => order[a.severity] - order[b.severity])
 }
 
 const cache = new WeakMap<Project, Issue[]>()

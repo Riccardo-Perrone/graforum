@@ -118,6 +118,18 @@ describe('confronto del testo nelle ricerche', () => {
   })
 })
 
+describe('scene con la validazione saltata', () => {
+  it('non hanno problemi; le altre scene restano validate come prima', () => {
+    const before = validate(p)
+    expect(before.some((i) => i.sceneId === 'scn_covo')).toBe(true)
+    const q = structuredClone(p)
+    q.scenes.find((s) => s.id === 'scn_covo')!.skipValidation = true
+    const after = validate(q)
+    expect(after.some((i) => i.sceneId === 'scn_covo')).toBe(false)
+    expect(after).toEqual(before.filter((i) => i.sceneId !== 'scn_covo'))
+  })
+})
+
 describe('validateCached', () => {
   it('restituisce lo stesso risultato di validate, calcolato una volta per progetto', () => {
     const a = validateCached(p)

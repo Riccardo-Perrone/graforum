@@ -1,13 +1,14 @@
 import { useState } from 'react'
-import { CircleAlert, Info, OctagonX, Wrench } from 'lucide-react'
+import { CircleAlert, Info, OctagonX, ShieldCheck, ShieldOff, Wrench } from 'lucide-react'
 import { makeEncounter, makeEnding } from '@shared/model'
-import { groupDescendants, validateCached, type Issue, type Severity } from '@shared/engine'
+import { groupDescendants, type Issue, type Severity } from '@shared/engine'
+import { setValidation, useIssues } from '../../lib/validation'
 import { dockBridge } from '../../dock/bridge'
 import { apply, useProject } from '../../lib/entities'
 import { deleteEncounters } from '../../lib/sceneOps'
 import { useKbd } from '../../lib/commands'
 import { openEntity, useUiStore } from '../../store/ui'
-import { Segmented } from '../ui/form'
+import { Button, Segmented } from '../ui/form'
 import { cn } from '../ui/primitives'
 import { SheetHeader } from '../ui/Sheet'
 
@@ -76,8 +77,10 @@ export function ValidationPanel() {
   const [filter, setFilter] = useState<'all' | Severity>('all')
   const [selected, setSelected] = useState<string | null>(null)
   // Ricalcolata a ogni modifica del progetto (stesso risultato di barra di stato, toolbar e grafo).
-  const issues = validateCached(p)
+  const issues = useIssues(p)
+  const validationOn = useUiStore((s) => s.validation)
   const kbdToggle = useKbd('toggleValidation')
+  const kbdOn = useKbd('toggleValidationOn')
   const count = (s: Severity) => issues.filter((i) => i.severity === s).length
   const shown = issues.filter((i) => filter === 'all' || i.severity === filter)
   const groups: [Severity, string][] = [
@@ -93,6 +96,26 @@ export function ValidationPanel() {
       ui.setHighlight({ sceneIds: new Set([i.sceneId]), label: i.title })
     }
   }
+
+  if (!validationOn)
+    return (
+      <div className="flex h-full min-h-0 flex-col bg-panel">
+        <SheetHeader category="Validazione" title="Validazione disattivata" onClose={() => (dockBridge.closePanel?.('validation'), ui.setHighlight(null))} />
+        <div className="flex flex-col items-start gap-3 p-5" data-text-scale>
+          <span className="flex items-center gap-2 font-semibold text-tx2">
+            <ShieldOff size={15} />
+            La validazione è disattivata (OFF)
+          </span>
+          <span className="text-[12.5px] text-tx2">
+            Non si calcola nessun controllo e non compare nessun messaggio: né nel grafo, né nella scheda delle scene, né nelle barre. L’esportazione non è bloccata dagli errori.
+          </span>
+          <Button variant="primary" onClick={() => setValidation(true)}>
+            <ShieldCheck size={14} />
+            Riattiva la validazione{kbdOn ? ` · ${kbdOn}` : ''}
+          </Button>
+        </div>
+      </div>
+    )
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-panel">

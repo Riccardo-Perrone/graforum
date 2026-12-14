@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { useUiStore } from '../../store/ui'
 import { buildUsageIndex, type EntityType, type Project, type SceneTag } from '@shared/model'
-import { groupDescendants, matchIndex, matchesAny, matchesQuery, scenesWithDialog, validateCached } from '@shared/engine'
+import { groupDescendants, matchIndex, matchesAny, matchesQuery, scenesWithDialog, validateCached, type Issue } from '@shared/engine'
 
 // Ricerca globale e filtri combinabili: entrambi attenuano (o nascondono) le scene escluse, senza spostarle.
 
@@ -66,9 +66,10 @@ export const EMPTY_FILTERS: Filters = { tags: [], withConditions: false, withChe
 export const filtersActive = (f: Filters) =>
   f.tags.length > 0 || f.withConditions || f.withChecks || f.withProblems || f.endingsOnly || !!f.entity || !!f.groupId || !!f.text.trim()
 
-export function filterScenes(p: Project, f: Filters): Set<string> {
+/** `issues`: problemi da usare per il filtro "Ha problemi" (validazione spenta = `[]`); senza, si calcolano. */
+export function filterScenes(p: Project, f: Filters, issues?: Issue[]): Set<string> {
   const usage = buildUsageIndex(p)
-  const problems = f.withProblems ? new Set(validateCached(p).filter((i) => i.severity !== 'note' && i.sceneId).map((i) => i.sceneId!)) : null
+  const problems = f.withProblems ? new Set((issues ?? validateCached(p)).filter((i) => i.severity !== 'note' && i.sceneId).map((i) => i.sceneId!)) : null
   const endings = new Set(p.endings.map((e) => e.sceneId))
   const groupIds = f.groupId ? groupDescendants(p.groups, f.groupId) : new Set<string>()
   const entityScenes = f.entity

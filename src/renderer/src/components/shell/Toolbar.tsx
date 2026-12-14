@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Check, ChevronDown, CircleAlert, Flag, ListOrdered, OctagonX, Play, Plus, ShieldCheck, Spline, SquareDashed } from 'lucide-react'
-import { validateCached } from '@shared/engine'
+import { Check, ChevronDown, CircleAlert, Flag, ListOrdered, OctagonX, Play, Plus, ShieldCheck, ShieldOff, Spline, SquareDashed } from 'lucide-react'
+import { toggleValidation, useIssues } from '../../lib/validation'
 import { useProject } from '../../lib/entities'
 import { groupSelection } from '../../lib/sceneOps'
 import { useKbd } from '../../lib/commands'
@@ -71,7 +71,9 @@ function PathSelector() {
 export function Toolbar({ onNewScene }: { onNewScene(): void }) {
   const p = useProject()
   const ui = useUiStore()
-  const issues = validateCached(p)
+  const validationOn = useUiStore((s) => s.validation)
+  const issues = useIssues(p)
+  const kbdValidationOn = useKbd('toggleValidationOn')
   const errors = issues.filter((i) => i.severity === 'error').length
   const warnings = issues.filter((i) => i.severity === 'warning').length
   const { filters, setFilters } = useFilterStore()
@@ -115,17 +117,42 @@ export function Toolbar({ onNewScene }: { onNewScene(): void }) {
         })}
       </div>
       <Divider />
-      <ToolbarButton icon={ShieldCheck} variant="outline" className={cn(ui.openPanels.includes('validation') && 'border-ac')} onClick={() => dockBridge.togglePanel?.('validation')}>
-        Validazione
-        <span className="flex items-center gap-[3px] font-mono text-[11px] font-semibold text-err">
-          <OctagonX size={11} />
-          {errors}
-        </span>
-        <span className="flex items-center gap-[3px] font-mono text-[11px] font-semibold text-warn">
-          <CircleAlert size={11} />
-          {warnings}
-        </span>
-      </ToolbarButton>
+      <div className="flex items-center gap-1.5">
+        <ToolbarButton
+          icon={validationOn ? ShieldCheck : ShieldOff}
+          variant="outline"
+          className={cn(ui.openPanels.includes('validation') && 'border-ac', !validationOn && 'text-tx3')}
+          onClick={() => dockBridge.togglePanel?.('validation')}
+        >
+          Validazione
+          {validationOn ? (
+            <>
+              <span className="flex items-center gap-[3px] font-mono text-[11px] font-semibold text-err">
+                <OctagonX size={11} />
+                {errors}
+              </span>
+              <span className="flex items-center gap-[3px] font-mono text-[11px] font-semibold text-warn">
+                <CircleAlert size={11} />
+                {warnings}
+              </span>
+            </>
+          ) : (
+            <span className="font-mono text-[10px] font-semibold tracking-[.06em]">OFF</span>
+          )}
+        </ToolbarButton>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={validationOn}
+          aria-label="Validazione attiva"
+          data-testid="validation-switch"
+          title={`${validationOn ? 'Validazione attiva: clic per disattivarla' : 'Validazione disattivata: clic per attivarla'}${kbdValidationOn ? ` · ${kbdValidationOn}` : ''}`}
+          onClick={toggleValidation}
+          className={cn('relative h-[14px] w-[26px] flex-none rounded-full border transition-colors', validationOn ? 'border-ac bg-ac' : 'border-line2 bg-sunken')}
+        >
+          <span className={cn('absolute top-px size-[10px] rounded-full transition-all', validationOn ? 'left-[13px] bg-btntx' : 'left-px bg-tx3')} />
+        </button>
+      </div>
       <div className="flex-1" />
       <PathSelector />
       <ToolbarButton icon={Play} kbd={kbdPlay} variant="primary" onClick={playFromStart} disabled={!p.startSceneId}>

@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ArrowLeftRight, ArrowRight, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Flag, ImageIcon, Music, OctagonX, PanelLeft, PanelTop, Play, Swords, Trash2, Upload } from 'lucide-react'
 import { ENDING_COLORS, makeEnding, makeLink, newId, type Scene } from '@shared/model'
-import { canLink, decisivePath, validateCached } from '@shared/engine'
+import { canLink, decisivePath } from '@shared/engine'
 import { apply, createEntity, emptyGate, options, useProject } from '../../lib/entities'
+import { useIssues } from '../../lib/validation'
 import { dockBridge } from '../../dock/bridge'
 import { useUiStore } from '../../store/ui'
 import { ImagePicker, ImageThumb } from '../images/ImagePicker'
@@ -19,7 +20,7 @@ import { AddButton, Button, Field, NumberInput, Segmented, TextArea, TextInput, 
 import { DangerButton, IconButton, TAG_META, TagChip, cn } from '../ui/primitives'
 import { EditHint, Empty, Row, Section, Sheet, SheetHeader } from '../ui/Sheet'
 import { EncounterEditor } from './EncounterEditor'
-import { CoverField, LabelsField } from './SceneLook'
+import { CoverField, EyeToggle, LabelsField } from './SceneLook'
 
 
 export function updateScene(id: string, label: string, recipe: (s: Scene) => void, mergeKey?: string) {
@@ -36,11 +37,19 @@ function SidePanel({ scene }: { scene: Scene }) {
   const p = useProject()
   const [picking, setPicking] = useState(false)
   const ending = p.endings.find((e) => e.sceneId === scene.id)
-  const issues = useMemo(() => validateCached(p).filter((i) => i.sceneId === scene.id), [p, scene.id])
+  const all = useIssues(p)
+  const validationOn = useUiStore((s) => s.validation)
+  const issues = useMemo(() => all.filter((i) => i.sceneId === scene.id), [all, scene.id])
   return (
     <div className="flex flex-col gap-4">
       <div className="relative">
-        <ImageThumb id={scene.imageId} className="aspect-video" />
+        <ImageThumb id={scene.imageId} className={cn('aspect-video', scene.imageHidden && 'opacity-60')} />
+        <EyeToggle
+          className="absolute top-2 left-2"
+          hidden={scene.imageHidden}
+          what="Immagine"
+          onToggle={() => updateScene(scene.id, scene.imageHidden ? 'Mostra immagine' : 'Nascondi immagine', (s) => void (s.imageHidden = !s.imageHidden))}
+        />
         <button
           type="button"
           onClick={() => setPicking(true)}
@@ -50,7 +59,10 @@ function SidePanel({ scene }: { scene: Scene }) {
           Scegli o carica
         </button>
       </div>
-      <Field label="Tag">
+      <Field
+        label="Tag"
+        hint={<EyeToggle hidden={scene.tagHidden} what="Tag" onToggle={() => updateScene(scene.id, scene.tagHidden ? 'Mostra tag' : 'Nascondi tag', (s) => void (s.tagHidden = !s.tagHidden))} />}
+      >
         <Segmented
           value={scene.tag}
           options={(['neutral', 'safe', 'warning'] as const).map((t) => {
@@ -103,7 +115,13 @@ function SidePanel({ scene }: { scene: Scene }) {
       </div>
       <Field label="Validazione">
         <div className="flex flex-col gap-1.5">
-          {issues.length === 0 && (
+          <Toggle
+            checked={scene.skipValidation}
+            label="Salta la validazione"
+            sub="Nessun errore o avviso per questa scena"
+            onChange={(v) => updateScene(scene.id, v ? 'Salta validazione scena' : 'Valida scena', (s) => void (s.skipValidation = v))}
+          />
+          {validationOn && !scene.skipValidation && issues.length === 0 && (
             <span className="flex items-center gap-1.5 text-[12px] text-safe">
               <CircleCheck size={13} />
               Nessun problema in questa scena

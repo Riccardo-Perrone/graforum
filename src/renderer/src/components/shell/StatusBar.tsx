@@ -1,6 +1,7 @@
 import { CircleAlert, Moon, OctagonX, Sun } from 'lucide-react'
-import { entityName, selectionParts, validateCached } from '@shared/engine'
+import { entityName, selectionParts } from '@shared/engine'
 import { useKbd } from '../../lib/commands'
+import { useIssues } from '../../lib/validation'
 import { useProjectStore } from '../../store/project'
 import { effectiveTheme, useUiStore } from '../../store/ui'
 
@@ -11,8 +12,9 @@ export function StatusBar() {
   const { zoom, selectedSceneIds, selectedCardIds } = useUiStore()
   const theme = effectiveTheme(useUiStore((s) => s.theme))
   const kbdSave = useKbd('save')
+  const validationOn = useUiStore((s) => s.validation)
+  const issues = useIssues(project)
   if (!project) return null
-  const issues = validateCached(project)
   const errors = issues.filter((i) => i.severity === 'error').length
   const warnings = issues.filter((i) => i.severity === 'warning').length
 
@@ -32,14 +34,16 @@ export function StatusBar() {
       <span>
         {project.scenes.length} scene · {project.groups.length} gruppi · {project.endings.length} finali
       </span>
-      <span className="flex items-center gap-2.5">
-        <span className="flex items-center gap-1 text-err">
-          <OctagonX size={11} />{errors} {errors === 1 ? 'errore' : 'errori'}
+      {validationOn && (
+        <span className="flex items-center gap-2.5">
+          <span className="flex items-center gap-1 text-err">
+            <OctagonX size={11} />{errors} {errors === 1 ? 'errore' : 'errori'}
+          </span>
+          <span className="flex items-center gap-1 text-warn">
+            <CircleAlert size={11} />{warnings} {warnings === 1 ? 'avviso' : 'avvisi'}
+          </span>
         </span>
-        <span className="flex items-center gap-1 text-warn">
-          <CircleAlert size={11} />{warnings} {warnings === 1 ? 'avviso' : 'avvisi'}
-        </span>
-      </span>
+      )}
       <span>Selezione: {selected}</span>
       <div className="flex-1" />
       <span>

@@ -51,6 +51,10 @@ export const Scene = z.object({
   tag: SceneTag.default('neutral'),
   /** Chip del tag nascosto sul nodo del grafo. */
   tagHidden: z.boolean().default(false),
+  /** Validazione saltata per questa scena: nessun problema le viene attribuito (es. le scene "Testo"). */
+  skipValidation: z.boolean().default(false),
+  /** Immagine (e copertina) nascosta sul nodo del grafo: resta nella scheda della scena. */
+  imageHidden: z.boolean().default(false),
   labelIds: z.array(Id).default([]),
   cover: SceneCover.nullable().default(null),
   groupId: Id.nullable().default(null),

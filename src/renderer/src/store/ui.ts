@@ -31,9 +31,11 @@ export interface Prefs {
   libraryView: LibraryViewMode
   /** Albero delle cartelle della Libreria mostrato o nascosto. */
   libraryTree: boolean
+  /** Validazione attiva: se spenta non si calcola nulla e non compaiono problemi (grafo, barre, schede, esportazione). */
+  validation: boolean
 }
 
-const DEFAULT_PREFS: Prefs = { theme: 'dark', uiScale: 1, textScale: 1, snap: true, shortcuts: {}, autoCheckUpdates: true, layout: null, savedFilters: [], volume: 0.8, libraryView: 'large', libraryTree: true }
+const DEFAULT_PREFS: Prefs = { theme: 'dark', uiScale: 1, textScale: 1, snap: true, shortcuts: {}, autoCheckUpdates: true, layout: null, savedFilters: [], volume: 0.8, libraryView: 'large', libraryTree: true, validation: true }
 
 function readPrefs(): Prefs {
   try {
@@ -57,7 +59,8 @@ const pickPrefs = (s: Prefs): Prefs => ({
   savedFilters: s.savedFilters,
   volume: s.volume,
   libraryView: s.libraryView,
-  libraryTree: s.libraryTree
+  libraryTree: s.libraryTree,
+  validation: s.validation
 })
 
 export type LibraryTab = 'images' | 'sounds'

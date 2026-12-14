@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ListFilter, Trash2 } from 'lucide-react'
 import type { EntityType } from '@shared/model'
 import { options, useProject } from '../../lib/entities'
+import { useIssues } from '../../lib/validation'
 import { useUiStore } from '../../store/ui'
 import { Combobox } from '../ui/Combobox'
 import { Button, Segmented, Select, TextInput, Toggle, useClickOutside } from '../ui/form'
@@ -22,6 +23,8 @@ const ENTITY_TYPES = [
 export function FiltersPopover() {
   const p = useProject()
   const ui = useUiStore()
+  const issues = useIssues(p)
+  const validationOn = useUiStore((s) => s.validation)
   const { filters, setFilters, reset, save, remove } = useFilterStore()
   const saved = useUiStore((s) => s.savedFilters)
   const [open, setOpen] = useState(false)
@@ -35,10 +38,11 @@ export function FiltersPopover() {
       if (ui.highlight?.label.startsWith('Filtri')) ui.setHighlight(null)
       return
     }
-    const ids = filterScenes(p, filters)
+    // Validazione spenta: il filtro "Ha problemi" non vale (altrimenti escluderebbe tutte le scene).
+    const ids = filterScenes(p, validationOn ? filters : { ...filters, withProblems: false }, issues)
     ui.setHighlight({ sceneIds: ids, label: `Filtri: ${ids.size} scene`, hideOthers: filters.hide })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, filters, active])
+  }, [p, filters, active, issues])
 
   const toggleTag = (t: (typeof filters.tags)[number]) => setFilters({ tags: filters.tags.includes(t) ? filters.tags.filter((x) => x !== t) : [...filters.tags, t] })
 
@@ -79,7 +83,7 @@ export function FiltersPopover() {
             <span className="text-[11.5px] text-tx3">Contenuto</span>
             <Toggle checked={filters.withConditions} onChange={(v) => setFilters({ withConditions: v })} label="Ha condizioni" />
             <Toggle checked={filters.withChecks} onChange={(v) => setFilters({ withChecks: v })} label="Ha prove di abilità" />
-            <Toggle checked={filters.withProblems} onChange={(v) => setFilters({ withProblems: v })} label="Ha problemi di validazione" />
+            {validationOn && <Toggle checked={filters.withProblems} onChange={(v) => setFilters({ withProblems: v })} label="Ha problemi di validazione" />}
             <Toggle checked={filters.endingsOnly} onChange={(v) => setFilters({ endingsOnly: v })} label="Solo finali" />
           </div>
           <div className="flex flex-col gap-1.5">

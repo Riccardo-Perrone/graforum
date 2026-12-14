@@ -114,8 +114,9 @@ const theme = EditorView.theme({
   '&': { height: '100%', background: 'var(--bg)', color: 'var(--tx)', fontSize: '14px' },
   '.cm-content': { fontFamily: 'var(--font-mono)', lineHeight: '26px', padding: '16px 0', caretColor: 'var(--ac)' },
   '.cm-gutters': { background: 'var(--bg)', color: 'var(--tx3)', border: 'none' },
-  '.cm-activeLine, .cm-activeLineGutter': { background: 'var(--hover)' },
-  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': { background: 'var(--acbg) !important' },
+  // La riga attiva è traslucida: il livello della selezione sta sotto il testo e altrimenti verrebbe coperto.
+  '.cm-activeLine, .cm-activeLineGutter': { background: 'color-mix(in srgb, var(--hover) 45%, transparent)' },
+  '.cm-selectionBackground, &.cm-focused .cm-selectionBackground, ::selection': { background: 'color-mix(in srgb, var(--ac) 38%, transparent) !important' },
   '.cm-cursor': { borderLeftColor: 'var(--ac)' },
   '.cm-tooltip': { background: 'var(--raised)', border: '1px solid var(--line2)', borderRadius: '8px' },
   '.cm-tooltip-autocomplete ul li[aria-selected]': { background: 'var(--acbg)', color: 'var(--tx)' },

@@ -4,6 +4,7 @@ import { TitleBar } from './components/shell/TitleBar'
 import { newProject, openProject, saveProject } from './lib/fileActions'
 import { playFromScene, playFromStart } from './lib/playtest'
 import { useCommand } from './lib/shortcuts'
+import { toggleValidation } from './lib/validation'
 import { ConfirmHost } from './components/ui/ConfirmDialog'
 import { dockBridge } from './dock/bridge'
 import { DockHost } from './dock/DockHost'
@@ -79,6 +80,7 @@ export function App() {
   useCommand('playFromStart', () => hasProject && playFromStart())
   useCommand('playFromHere', () => hasProject && playFromScene())
   useCommand('toggleValidation', () => hasProject && dockBridge.togglePanel?.('validation'))
+  useCommand('toggleValidationOn', () => hasProject && toggleValidation())
   useCommand('crossProgress', () => hasProject && useUiStore.getState().openSheet({ kind: 'cross', tab: 'progress' }))
 
   return (

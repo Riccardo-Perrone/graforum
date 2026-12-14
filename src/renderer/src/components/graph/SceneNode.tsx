@@ -46,7 +46,9 @@ function Metric({ icon: Icon, value, accent }: { icon: LucideIcon; value: number
 export const SceneNode = memo(function SceneNode({ data, selected }: NodeProps<SceneFlowNode>) {
   const { scene, ending } = data
   const cover = scene.cover
-  const full = cover?.size === 'full'
+  // Immagine nascosta: niente fascia né copertina, il nodo mostra solo il testo.
+  const noImage = scene.imageHidden
+  const full = !noImage && cover?.size === 'full'
   const error = (data.errors ?? 0) > 0
   const startBadge = data.isStart ? (
     <span className="relative flex h-[18px] w-fit items-center gap-1 rounded-[4px] bg-ac px-1.5 font-mono text-[9.5px] leading-none font-bold tracking-[.06em] text-btntx">
@@ -102,7 +104,7 @@ export const SceneNode = memo(function SceneNode({ data, selected }: NodeProps<S
         </div>
       )}
 
-      {!full && (
+      {!full && !noImage && (
         <div
           className={cn('box-border flex h-14 items-end justify-between rounded-t-[9px] border-b border-line px-2 py-1.5', !cover && 'stripes')}
           style={cover ? { background: cover.color ?? 'var(--sunken)' } : undefined}
@@ -128,8 +130,8 @@ export const SceneNode = memo(function SceneNode({ data, selected }: NodeProps<S
         className={cn('relative flex flex-col gap-1.5 px-2.5 pt-[9px] pb-2.5', full && 'min-h-[104px] justify-end')}
         style={full ? { color: cover.imageId ? '#fff' : readableOn(cover.color ?? '#000') } : undefined}
       >
-        {full && startBadge}
-        <div className="flex flex-wrap gap-1">
+        {full ? startBadge : noImage && data.isStart && startBadge}
+        <div className={cn('flex flex-wrap gap-1', scene.tagHidden && data.labels.length === 0 && !data.isShop && !ending && 'hidden')}>
           {!scene.tagHidden && (
             <span className={cn('rounded-[4px]', full && 'bg-raised')}>
               <TagChip tag={scene.tag} />

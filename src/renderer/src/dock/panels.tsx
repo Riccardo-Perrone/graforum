@@ -29,14 +29,18 @@ function GraphBody() {
   const { highlight, setHighlight, selectedSceneIds } = useUiStore()
 
   /** Crea una scena al centro della vista. */
-  const newScene = useCallback(() => {
-    // Si cerca nella scheda stessa, non nel documento: il grafo può stare in una finestra staccata.
-    const canvas = body.current?.querySelector('.react-flow')?.getBoundingClientRect()
-    const center = canvas ? flow.screenToFlowPosition({ x: canvas.left + canvas.width / 2, y: canvas.top + canvas.height / 2 }) : { x: 0, y: 0 }
-    createScene(sceneTopLeft(center))
-  }, [flow])
+  const newScene = useCallback(
+    (textOnly = false) => {
+      // Si cerca nella scheda stessa, non nel documento: il grafo può stare in una finestra staccata.
+      const canvas = body.current?.querySelector('.react-flow')?.getBoundingClientRect()
+      const center = canvas ? flow.screenToFlowPosition({ x: canvas.left + canvas.width / 2, y: canvas.top + canvas.height / 2 }) : { x: 0, y: 0 }
+      createScene(sceneTopLeft(center), null, textOnly)
+    },
+    [flow]
+  )
 
-  useCommand('newScene', newScene)
+  useCommand('newScene', () => newScene())
+  useCommand('newTextScene', () => newScene(true))
   useCommand('groupSelection', () => canGroupSelection() && groupSelection())
   useCommand('removeFromGroup', () => selectedSceneIds.length && removeFromGroup(selectedSceneIds))
   useCommand('toggleSnap', () => useUiStore.getState().setPrefs({ snap: !useUiStore.getState().snap }))
@@ -45,7 +49,7 @@ function GraphBody() {
 
   return (
     <>
-      <Toolbar onNewScene={newScene} />
+      <Toolbar onNewScene={() => newScene()} />
       <div ref={body} className="relative min-h-0 flex-1">
         <GraphCanvas />
       </div>

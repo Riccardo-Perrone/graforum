@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { AppWindow, Copy, FolderInput, FolderMinus, FolderOutput, ListTree, PanelTop, Play, Plus, SquareDashed, Trash2, Waypoints } from 'lucide-react'
+import { AppWindow, Copy, FolderInput, FolderMinus, FolderOutput, ListTree, PanelTop, Play, Plus, SquareDashed, Trash2, Type, Waypoints } from 'lucide-react'
 import { apply, useProject } from '../../lib/entities'
 import { useKbd } from '../../lib/commands'
 import { useCloseKey } from '../../lib/shortcuts'
@@ -44,6 +44,7 @@ export function ContextMenu({ menu, onClose }: { menu: MenuState; onClose(): voi
   const scene = p.scenes.find((s) => s.id === menu.id)
   const kbdGroup = useKbd('groupSelection')
   const kbdNew = useKbd('newScene')
+  const kbdNewText = useKbd('newTextScene')
   const kbdHere = useKbd('playFromHere')
   const kbdDelete = useKbd('deleteSelection')
   useCloseKey(onClose)
@@ -140,6 +141,9 @@ export function ContextMenu({ menu, onClose }: { menu: MenuState; onClose(): voi
           <>
             <Item icon={<Plus size={13} />} kbd={kbdNew} onClick={run(() => createScene(sceneTopLeft(menu.flowPos ?? { x: 0, y: 0 })))}>
               Nuova scena qui
+            </Item>
+            <Item icon={<Type size={13} />} kbd={kbdNewText} onClick={run(() => createScene(sceneTopLeft(menu.flowPos ?? { x: 0, y: 0 }), null, true))}>
+              Nuovo testo
             </Item>
             {(ui.selectedSceneIds.length > 0 || ui.selectedCardIds.length > 0) && (
               <Item icon={<SquareDashed size={13} />} kbd={kbdGroup} onClick={run(() => groupSelection())}>
